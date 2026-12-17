@@ -792,12 +792,18 @@ const firebaseConfigViejo = {
 };
 // Ahora la planilla vive en el Firebase del panel (posicupos) y pide usuario.
 firebase.initializeApp({apiKey:"AIzaSyCOmTzD10kEyVWcwXVZjr3o99cK8JgQYuk",authDomain:"posicupos.firebaseapp.com",projectId:"posicupos",storageBucket:"posicupos.firebasestorage.app",messagingSenderId:"420069933145",appId:"1:420069933145:web:001f62cbad90c11c90f148"});
-const db = firebase.firestore();
-const FIRESTORE_COLLECTION = 'nube_tareas';
+let db = firebase.firestore();
+let FIRESTORE_COLLECTION = 'nube_tareas';
 // Copia, por única vez, los datos de la planilla anterior (proyecto planilla-tareas)
 async function migrarPlanillaVieja(){
   try{
-    const nueva=await db.collection(FIRESTORE_COLLECTION).limit(1).get();
+    let nueva;
+    try{nueva=await db.collection(FIRESTORE_COLLECTION).limit(1).get()}
+    catch(e){
+      // Firebase del panel todavía sin permiso: se sigue usando la planilla anterior
+      if(e&&e.code==='permission-denied'){db=firebase.initializeApp(firebaseConfigViejo,'viejo').firestore();FIRESTORE_COLLECTION='tareas_diarias_portuaria';
+        setTimeout(()=>{try{mostrarAviso('Todavía falta el permiso en Firebase: la planilla sigue usando la base anterior.')}catch(_){}},1500);return}
+      throw e}
     if(!nueva.empty)return;
     const vieja=firebase.initializeApp(firebaseConfigViejo,'viejo').firestore();
     const snap=await vieja.collection('tareas_diarias_portuaria').get();
