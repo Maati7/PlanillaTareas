@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lista de tareas diarias</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -555,11 +553,235 @@
 <div id="printArea"></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.13.2/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.13.2/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.13.2/firebase-firestore-compat.min.js"></script>
+<script>window.NUBE_CFG={"app": "tareas", "titulo": "Tareas diarias", "sinDatos": true, "alListo": "arrancarPlanilla"};</script>
+<script>
+/* ===== Nube compartida (Firebase posicupos) =====
+   Guarda en Firestore lo que la app guarda en localStorage, para que todos vean lo mismo.
+   Configuración: window.NUBE_CFG = {app, titulo, keys:[{k, arrays:{campo:'id'}, personal:[campos]}], prefixes:[{p, personal:[claves o prefijo*]}], propioLogin}
+*/
+(function(){
+'use strict';
+const C=window.NUBE_CFG;if(!C)return;
+const FB_CFG={apiKey:"AIzaSyCOmTzD10kEyVWcwXVZjr3o99cK8JgQYuk",authDomain:"posicupos.firebaseapp.com",projectId:"posicupos",storageBucket:"posicupos.firebasestorage.app",messagingSenderId:"420069933145",appId:"1:420069933145:web:001f62cbad90c11c90f148"};
+const DOM='@posicupos.firebaseapp.com';
+const SP=Storage.prototype,oSet=SP.setItem,oRem=SP.removeItem,oGet=SP.getItem;
+const LS=window.localStorage;
+const lget=k=>{try{return oGet.call(LS,k)}catch(e){return null}};
+const lset=(k,v)=>{try{oSet.call(LS,k,v)}catch(e){}};
+const lrem=k=>{try{oRem.call(LS,k)}catch(e){}};
+const META='nube:'+C.app+':';
+const COL='nube_'+C.app;
+const enc=s=>encodeURIComponent(s).replace(/\./g,'%2E');
+let ready=false,db=null,auth=null,usuario='',cloud=new Map(),base=new Map(),firstSnap=false,pendiente=0;
+
+/* ---------- qué claves se sincronizan ---------- */
+function regla(k){
+  if(!k||k.startsWith('nube:'))return null;
+  for(const x of C.keys||[])if(x.k===k)return{t:'obj',c:x};
+  for(const x of C.prefixes||[])if(k.startsWith(x.p)){
+    if((x.personal||[]).some(p=>p.endsWith('*')?k.startsWith(p.slice(0,-1)):k===p))return null;
+    return{t:'plain'};
+  }
+  return null;
+}
+const keyOfUid=uid=>decodeURIComponent(uid.split('~')[0]);
+/* valor crudo -> unidades {uid: texto} */
+function partir(k,raw){
+  const r=regla(k),u={};if(!r||raw==null)return u;
+  if(r.t==='plain'){u[enc(k)]=raw;return u}
+  let o;try{o=JSON.parse(raw)}catch(e){u[enc(k)+'~_']=JSON.stringify({__raw:raw});return u}
+  if(!o||typeof o!=='object'||Array.isArray(o)){u[enc(k)+'~_']=JSON.stringify({__raw:raw});return u}
+  const resto={},ord={};
+  for(const f in o){
+    if((r.c.personal||[]).includes(f))continue;
+    const idf=(r.c.arrays||{})[f];
+    if(idf&&Array.isArray(o[f])){ord[f]=[];
+      for(const it of o[f]){const id=it&&it[idf]!=null?String(it[idf]):null;if(id==null){(resto.__sinId=resto.__sinId||{})[f]=(resto.__sinId[f]||[]).concat([it]);continue}
+        ord[f].push(id);u[enc(k)+'~'+f+'~'+enc(id)]=JSON.stringify(it)}}
+    else resto[f]=o[f];
+  }
+  resto.__ord=ord;u[enc(k)+'~_']=JSON.stringify(resto);
+  return u;
+}
+/* unidades -> valor crudo (con los campos personales de esta computadora) */
+function armar(k,units,rawLocal){
+  const r=regla(k);if(!r)return rawLocal;
+  if(r.t==='plain'){const v=units[enc(k)];return v===undefined?null:v}
+  const restoS=units[enc(k)+'~_'];
+  const hay=Object.keys(units).length>0;if(!hay)return rawLocal;
+  let loc={};try{loc=JSON.parse(rawLocal)||{}}catch(e){}
+  let resto={};try{resto=JSON.parse(restoS||'{}')}catch(e){}
+  if(resto.__raw!==undefined)return resto.__raw;
+  const ord=resto.__ord||{},sin=resto.__sinId||{};delete resto.__ord;delete resto.__sinId;
+  const o=Object.assign({},resto);
+  for(const f of (r.c.personal||[]))if(f in loc)o[f]=loc[f];
+  for(const f in (r.c.arrays||{})){
+    const pre=enc(k)+'~'+f+'~',items={};
+    for(const uid in units)if(uid.startsWith(pre))items[decodeURIComponent(uid.slice(pre.length))]=units[uid];
+    const ids=(ord[f]||[]).filter(id=>id in items);for(const id in items)if(!ids.includes(id))ids.push(id);
+    if(!ids.length&&!(f in resto)&&!ord[f]&&!(f in loc))continue;
+    o[f]=ids.map(id=>JSON.parse(items[id])).concat(sin[f]||[]);
+  }
+  return JSON.stringify(o);
+}
+function unidadesDe(map,k){const p=enc(k),out={};for(const[uid,v]of map)if(uid===p||uid.startsWith(p+'~'))out[uid]=typeof v==='string'?v:v.v;return out}
+function clavesLocales(){const ks=[];for(let i=0;i<LS.length;i++){const k=LS.key(i);if(regla(k))ks.push(k)}return ks}
+function clavesNube(){const s=new Set();for(const uid of cloud.keys())s.add(keyOfUid(uid));return[...s]}
+
+/* ---------- escritura a la nube ---------- */
+const MAXV=900000;
+async function subir(uid,v){
+  const parts=Math.ceil(v.length/MAXV);
+  if(parts<=1){await db.collection(COL).doc(uid).set({v,t:Date.now(),by:usuario})}
+  else{for(let i=1;i<parts;i++)await db.collection(COL).doc(uid+'#'+i).set({p:v.slice(i*MAXV,(i+1)*MAXV),de:uid,t:Date.now()});
+    await db.collection(COL).doc(uid).set({v:v.slice(0,MAXV),n:parts,t:Date.now(),by:usuario})}
+}
+async function borrar(uid){await db.collection(COL).doc(uid).delete()}
+let cola=Promise.resolve();
+function encolar(fn){pendiente++;estado();cola=cola.then(fn).catch(e=>{aviso(e&&e.code==='permission-denied'?'Firebase todavía no deja guardar en esta app: falta agregar el permiso en las reglas. Lo que cargues queda solo en esta computadora.':'No se pudo guardar en la nube. Revisá la conexión.',true)}).finally(()=>{pendiente--;estado()})}
+const timers={};
+function alGuardar(k){
+  if(!ready||!regla(k))return;
+  clearTimeout(timers[k]);timers[k]=setTimeout(()=>{
+    const raw=lget(k),nu=partir(k,raw),viejo=unidadesDe(base,k);
+    for(const uid in nu)if(nu[uid]!==viejo[uid]){const v=nu[uid];base.set(uid,v);encolar(()=>subir(uid,v))}
+    for(const uid in viejo)if(!(uid in nu)){base.delete(uid);encolar(()=>borrar(uid))}
+  },400);
+}
+SP.setItem=function(k,v){oSet.call(this,k,v);if(this===LS)alGuardar(String(k))};
+SP.removeItem=function(k){oRem.call(this,k);if(this===LS)alGuardar(String(k))};
+
+/* ---------- interfaz ---------- */
+const css=`.nb-velo{position:fixed;inset:0;z-index:2147483000;background:rgba(10,20,30,.55);display:grid;place-items:center;padding:16px;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#16242E}
+.nb-velo[hidden]{display:none}.nb-box{background:#fff;border-radius:14px;padding:24px;width:min(460px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35);display:grid;gap:12px;max-height:90vh;overflow:auto}
+.nb-box h3{margin:0;font-size:22px;line-height:1.15}.nb-box p{margin:0}.nb-mut{color:#5D6D78;font-size:14px}.nb-box label{display:grid;gap:4px;font-size:14px;color:#5D6D78}
+.nb-box input[type=text],.nb-box input[type=password]{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid #C9D3DA;border-radius:8px;color:#16242E;background:#fff}
+.nb-box button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #C9D3DA;background:#fff;color:#16242E;cursor:pointer}
+.nb-box button.nb-pri{background:#1D6FB8;border-color:#1D6FB8;color:#fff}.nb-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.nb-err{color:#B3261E;min-height:1.3em;font-size:14px}.nb-chk{display:flex!important;gap:8px;align-items:flex-start;color:#16242E!important}
+.nb-chip{position:fixed;left:12px;bottom:12px;z-index:2147482000;font:13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:#16242E;border:1px solid #C9D3DA;border-radius:999px;padding:7px 12px;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}
+.nb-chip.nb-mal{background:#FDE3E1;color:#B3261E;border-color:#B3261E}
+.nb-banda{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:2147482500;background:#16242E;color:#fff;border-radius:10px;padding:10px 14px;font:14px system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
+.nb-banda button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:6px 10px;background:#FFE600;color:#111;cursor:pointer}`;
+let velo,box,chip,banda;
+function montar(){
+  if(velo)return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  velo=document.createElement('div');velo.className='nb-velo';velo.innerHTML='<div class="nb-box" role="dialog" aria-modal="true"></div>';box=velo.firstChild;document.body.appendChild(velo);
+  chip=document.createElement('button');chip.className='nb-chip';chip.type='button';chip.hidden=true;chip.onclick=menu;document.body.appendChild(chip);
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mostrar(html){montar();box.innerHTML=html;velo.hidden=false}
+function ocultar(){if(velo)velo.hidden=true}
+let errNube=false;
+function estado(){if(!chip||!ready)return;chip.hidden=false;chip.classList.toggle('nb-mal',errNube);chip.textContent=errNube?'Nube: sin guardar':(pendiente?'Nube: guardando…':'Nube: al día · '+usuario)}
+function aviso(t,mal){errNube=!!mal;estado();if(mal){montar();chip.title=t;if(!avisado){avisado=true;bandaMsg(t,null)}}}
+let avisado=false;
+function bandaMsg(t,btn,fn){montar();if(banda)banda.remove();banda=document.createElement('div');banda.className='nb-banda';banda.innerHTML='<span>'+esc(t)+'</span>'+(btn?'<button type="button">'+esc(btn)+'</button>':'<button type="button">Cerrar</button>');document.body.appendChild(banda);banda.querySelector('button').onclick=()=>{banda.remove();banda=null;if(fn)fn()}}
+function cargando(t){mostrar('<h3>'+esc(C.titulo)+'</h3><p class="nb-mut">'+esc(t)+'</p>')}
+function login(){
+  mostrar('<form class="nb-box" style="box-shadow:none;padding:0"><h3>'+esc(C.titulo)+'</h3><p class="nb-mut">Entrá con el mismo usuario del panel de Administración. Lo que se carga acá lo ve todo el equipo.</p><label>Usuario<input type="text" id="nb-u" autocomplete="username" required></label><label>Contraseña<input type="password" id="nb-p" autocomplete="current-password" required></label><p class="nb-err" id="nb-e"></p><button class="nb-pri" id="nb-b">Ingresar</button></form>');
+  const f=box.querySelector('form');setTimeout(()=>box.querySelector('#nb-u').focus(),50);
+  f.onsubmit=async e=>{e.preventDefault();const b=box.querySelector('#nb-b');b.disabled=true;box.querySelector('#nb-e').textContent='';
+    let u=box.querySelector('#nb-u').value.trim().toLowerCase();if(!u.includes('@'))u+=DOM;
+    try{await auth.signInWithEmailAndPassword(u,box.querySelector('#nb-p').value)}catch(err){box.querySelector('#nb-e').textContent=/credential|password|not-found/.test(err.code||'')?'Usuario o contraseña incorrectos.':'No se pudo ingresar ('+(err.code||'error')+').'}finally{b.disabled=false}};
+}
+function menu(){
+  mostrar('<h3>Nube compartida</h3><p class="nb-mut">'+esc(C.titulo)+' guarda en la nube del panel: todo el equipo ve lo mismo. Entraste como <b>'+esc(usuario)+'</b>.</p>'+
+    (errNube?'<p class="nb-err">'+esc(chip.title||'')+'</p>':'')+
+    (C.sinDatos?'<div class="nb-acts" style="justify-content:flex-start"><button id="nb-x">Salir</button></div>':'<div class="nb-acts" style="justify-content:flex-start"><button id="nb-r">Traer lo último</button><button id="nb-s">Subir lo de esta computadora</button><button id="nb-d">Bajar copia de esta computadora</button><button id="nb-x">Salir</button></div>')+'<div class="nb-acts"><button class="nb-pri" id="nb-c">Cerrar</button></div>');
+  box.querySelector('#nb-c').onclick=ocultar;if(!C.sinDatos){box.querySelector('#nb-r').onclick=()=>location.reload();
+  box.querySelector('#nb-d').onclick=bajarCopia;
+  box.querySelector('#nb-s').onclick=()=>migrar(true);}
+  box.querySelector('#nb-x').onclick=()=>auth.signOut().then(()=>location.reload());
+}
+function copiaLocal(){let prev={};try{prev=JSON.parse(lget(META+'respaldo'))||{}}catch(e){}
+  if(prev.datos&&Object.keys(prev.datos).length)return prev.datos;const o={};for(const k of clavesLocales())o[k]=lget(k);return o}
+function bajarCopia(){const datos=copiaLocal();const blob=new Blob([JSON.stringify({app:C.app,fecha:new Date().toISOString(),datos},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='copia_'+C.app+'_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+/* ---------- datos de esta computadora vs nube ---------- */
+const sinOrd=t=>{try{const o=JSON.parse(t);delete o.__ord;return JSON.stringify(o)}catch(e){return t}};
+function comparar(datos){let nuevos=0,distintos=0;const det=[];
+  for(const k in datos){const u=partir(k,datos[k]),cu=unidadesDe(cloud,k);
+    for(const uid in u){
+      if(!(uid in cu)){nuevos++;det.push([uid,'n'])}else if(cu[uid]!==u[uid]&&!(uid.endsWith('~_')&&sinOrd(cu[uid])===sinOrd(u[uid]))){distintos++;det.push([uid,'d'])}}}
+  return{nuevos,distintos,det}}
+function migrar(manual){
+  return new Promise(res=>{
+    const datos=manual?copiaLocal():Object.fromEntries(clavesLocales().map(k=>[k,lget(k)]));
+    const c=comparar(datos);
+    if(!c.nuevos&&!c.distintos){lset(META+'ok','1');if(manual){mostrar('<h3>Nada para subir</h3><p>Lo que hay en esta computadora ya está en la nube.</p><div class="nb-acts"><button class="nb-pri" id="nb-c">Cerrar</button></div>');box.querySelector('#nb-c').onclick=ocultar}return res()}
+    if(!lget(META+'respaldo'))lset(META+'respaldo',JSON.stringify({fecha:Date.now(),datos}));
+    const vacia=cloud.size===0;
+    mostrar('<h3>'+(vacia?'Subir lo de esta computadora':'Esta computadora tiene datos propios')+'</h3>'+
+      '<p>'+esc(C.titulo)+' ahora guarda en la nube y todo el equipo ve lo mismo.'+(vacia?' La nube todavía está vacía.':'')+'</p>'+
+      '<p class="nb-mut">En esta computadora hay '+(c.nuevos?c.nuevos+' dato'+(c.nuevos>1?'s':'')+' que no está'+(c.nuevos>1?'n':'')+' en la nube':'')+(c.nuevos&&c.distintos?' y ':'')+(c.distintos?c.distintos+' que está'+(c.distintos>1?'n':'')+' distinto'+(c.distintos>1?'s':'')+' de lo que ya subió otra persona':'')+'.</p>'+
+      (c.distintos?'<label class="nb-chk"><input type="checkbox" id="nb-rep"> Reemplazar también lo que está distinto con lo de esta computadora</label>':'')+
+      '<p class="nb-mut">Antes de tocar nada queda una copia de lo de esta computadora: la podés bajar desde el botón "Nube" abajo a la izquierda.</p>'+
+      '<div class="nb-acts"><button id="nb-no">'+(vacia?'No subir':'Usar solo lo de la nube')+'</button><button class="nb-pri" id="nb-si">Subir a la nube</button></div>');
+    box.querySelector('#nb-no').onclick=()=>{lset(META+'ok','1');res()};
+    box.querySelector('#nb-si').onclick=async()=>{const rep=!!(box.querySelector('#nb-rep')||{}).checked;cargando('Subiendo…');
+      try{const units={};for(const k in datos)Object.assign(units,partir(k,datos[k]));
+        for(const[uid,t]of c.det){if(t==='d'&&!rep)continue;await subir(uid,units[uid]);cloud.set(uid,units[uid])}
+        lset(META+'ok','1');res()}catch(e){mostrar('<h3>No se pudo subir</h3><p class="nb-err">'+(e&&e.code==='permission-denied'?'Firebase todavía no deja guardar en esta app: falta agregar el permiso en las reglas.':'Error de conexión.')+'</p><div class="nb-acts"><button class="nb-pri" id="nb-c">Seguir sin subir</button></div>');box.querySelector('#nb-c').onclick=()=>res()}};
+  });
+}
+/* nube -> esta computadora; devuelve true si cambió algo */
+function aplicar(){
+  let cambio=false;const ks=new Set([...clavesNube(),...clavesLocales()]);
+  for(const k of ks){if(!regla(k))continue;const cu=unidadesDe(cloud,k),raw=lget(k);
+    let nv;if(!Object.keys(cu).length){if(regla(k).t==='plain'){nv=null}else{nv=raw;try{const o=JSON.parse(raw);const r=regla(k),p={};for(const f of (r.c.personal||[]))if(f in o)p[f]=o[f];nv=JSON.stringify(p)}catch(e){}}}
+    else nv=armar(k,cu,raw);
+    if(nv!==raw){cambio=true;if(nv==null)lrem(k);else lset(k,nv)}}
+  return cambio;
+}
+function snapBase(){base=new Map();for(const k of clavesLocales()){const u=partir(k,lget(k));for(const uid in u)base.set(uid,u[uid])}}
+
+/* ---------- arranque ---------- */
+async function leerParte(id){const s=await db.collection(COL).doc(id).get();return s.exists?s.data().p:''}
+async function valorDe(d){const x=d.data();if(!x.n)return x.v;let v=x.v;for(let i=1;i<x.n;i++)v+=await leerParte(d.id+'#'+i);return v}
+async function alConectar(){
+  cargando('Trayendo lo último de la nube…');
+  const tm=setTimeout(()=>{if(!firstSnap){mostrar('<h3>Sin conexión con la nube</h3><p>No se pudo traer lo último. Podés seguir con lo de esta computadora, pero lo que cambies no se va a compartir hasta que vuelva la conexión.</p><div class="nb-acts"><button class="nb-pri" id="nb-c">Seguir</button></div>');box.querySelector('#nb-c').onclick=ocultar}},12000);
+  db.collection(COL).onSnapshot(async q=>{
+    if(q.metadata.fromCache&&!firstSnap)return;
+    const nuevo=new Map();for(const d of q.docs){if(d.id.includes('#'))continue;try{nuevo.set(d.id,await valorDe(d))}catch(e){}}
+    if(!firstSnap){firstSnap=true;clearTimeout(tm);cloud=nuevo;
+      if(!lget(META+'ok'))await migrar(false);
+      const cambio=aplicar();const g='nube_recarga_'+C.app,last=+sessionStorage.getItem(g)||0;
+      if(cambio&&Date.now()-last>15000){sessionStorage.setItem(g,Date.now());location.reload();return}
+      snapBase();ready=true;ocultar();estado();return}
+    if(q.metadata.hasPendingWrites){cloud=nuevo;return}
+    let otro=false;for(const[uid,v]of nuevo)if(cloud.get(uid)!==v&&base.get(uid)!==v)otro=true;for(const uid of cloud.keys())if(!nuevo.has(uid)&&base.has(uid))otro=true;
+    cloud=nuevo;
+    if(otro){if(document.hidden){aplicar();location.reload()}else bandaMsg('Otra persona hizo cambios.','Actualizar',()=>{aplicar();location.reload()})}
+  },e=>{clearTimeout(tm);if(e&&e.code==='permission-denied'){firstSnap=true;ready=true;ocultar();aviso('Firebase todavía no deja usar la nube en esta app: falta agregar el permiso en las reglas. Lo que cargues queda solo en esta computadora.',true)}else aviso('Se cortó la conexión con la nube. Recargá la página.',true)});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&banda&&banda.textContent.includes('Otra persona')){aplicar();location.reload()}});
+function iniciar(){
+  montar();
+  if(!window.firebase){aviso('No cargó Firebase: lo que cargues queda solo en esta computadora.',true);return}
+  if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
+  auth=firebase.auth();db=firebase.firestore();
+  if(!C.propioLogin)cargando('Conectando…');
+  auth.onAuthStateChanged(u=>{
+    if(u){usuario=(u.email||'').replace(DOM,'');if(C.sinDatos){if(!ready){ready=true;ocultar();estado();if(typeof window[C.alListo]==='function')window[C.alListo]()}}else if(!firstSnap)alConectar()}
+    else if(!C.propioLogin)login();
+  });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else setTimeout(iniciar,0);
+window.NUBE={estado:()=>({ready,usuario,cloud:cloud.size})};
+})();
+
+</script>
 <script>
 // --- window.storage conectado a Firebase Firestore ---
 // Todas las PCs que abren esta página leen y escriben en la misma base de
 // datos en la nube, así que los cambios se ven entre todas (casi en vivo).
-const firebaseConfig = {
+const firebaseConfigViejo = {
   apiKey: "AIzaSyCyaTba2yrimSO9Z44b1JAVz2tyv7gThzU",
   authDomain: "planilla-tareas.firebaseapp.com",
   projectId: "planilla-tareas",
@@ -568,9 +790,22 @@ const firebaseConfig = {
   appId: "1:363459183324:web:eb4cb9b17dc543a82a2a19",
   measurementId: "G-YY57M27PQ4"
 };
-firebase.initializeApp(firebaseConfig);
+// Ahora la planilla vive en el Firebase del panel (posicupos) y pide usuario.
+firebase.initializeApp({apiKey:"AIzaSyCOmTzD10kEyVWcwXVZjr3o99cK8JgQYuk",authDomain:"posicupos.firebaseapp.com",projectId:"posicupos",storageBucket:"posicupos.firebasestorage.app",messagingSenderId:"420069933145",appId:"1:420069933145:web:001f62cbad90c11c90f148"});
 const db = firebase.firestore();
-const FIRESTORE_COLLECTION = 'tareas_diarias_portuaria';
+const FIRESTORE_COLLECTION = 'nube_tareas';
+// Copia, por única vez, los datos de la planilla anterior (proyecto planilla-tareas)
+async function migrarPlanillaVieja(){
+  try{
+    const nueva=await db.collection(FIRESTORE_COLLECTION).limit(1).get();
+    if(!nueva.empty)return;
+    const vieja=firebase.initializeApp(firebaseConfigViejo,'viejo').firestore();
+    const snap=await vieja.collection('tareas_diarias_portuaria').get();
+    if(snap.empty)return;
+    for(const d of snap.docs)await db.collection(FIRESTORE_COLLECTION).doc(d.id).set(d.data());
+    setTimeout(()=>{try{mostrarAviso('Se copiaron '+snap.size+' datos de la planilla anterior.')}catch(e){}},1500);
+  }catch(e){console.error('migración',e)}
+}
 
 window.storage = {
   async get(key) {
@@ -2950,7 +3185,8 @@ document.getElementById('guardarTodoBtn').addEventListener('click', async () => 
 });
 
 // ---- Init ----
-(function init(){
+window.arrancarPlanilla=async function(){await migrarPlanillaVieja();init()};
+function init(){
   const now = new Date();
   const localDate = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
   document.getElementById('fechaHoy').value = localDate;
@@ -2963,7 +3199,7 @@ document.getElementById('guardarTodoBtn').addEventListener('click', async () => 
   loadSidebarInfo();
   actualizarNotifBtn();
   setInterval(() => { renderTareasSeguro(); revisarCambioDeDia(); }, 60000);
-})();
+}
 </script>
 </body>
 </html>
