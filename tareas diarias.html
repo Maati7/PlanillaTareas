@@ -6,9 +6,37 @@
 <title>Lista de tareas diarias</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
+    color-scheme:dark;
+    --navy:#0B1C38;
+    --navy-2:#17305A;
+    --blue:#4C8DFF;
+    --blue-light:#142C55;
+    --bg:#081428;
+    --card:#0F2344;
+    --card-2:#0A1B35;
+    --border:#1B3158;
+    --border-strong:#2E4870;
+    --text:#E9EEF6;
+    --text-muted:#A8B5CA;
+    --green:#2EC4B6; --green-bg:#0E302F; --green-text:#7FE6DC;
+    --yellow:#FF9A3C; --yellow-bg:#33230F; --yellow-text:#FFB877;
+    --red:#FF6B6B; --red-bg:#3A1621; --red-text:#FF9A9A;
+    --gray-bg:#17305A;
+    --dim-bg:#0C1D3A;
+    --accent-text:#9CC0FA;
+    --seg-empty:#1B3158;
+    --shadow:none;
+    --banner-bg:#2A2312; --banner-border:#5A4718; --banner-text:#F5D58A;
+    --orange:#FF7A2F;
+    --hero-sky:#0F2649;
+  }
+  body.claro{
+    color-scheme:light;
+    --orange:#E2621B;
+    --hero-sky:#DCE6F5;
     --navy:#16294D;
     --navy-2:#20386A;
     --blue:#2F62C8;
@@ -30,30 +58,8 @@
     --shadow:0 1px 2px rgba(22,41,77,.06), 0 2px 8px rgba(22,41,77,.04);
     --banner-bg:#FDF2D8; --banner-border:#F0D98C; --banner-text:#6E5200;
   }
-  body.dark{
-    --navy:#1B2F57;
-    --navy-2:#24407A;
-    --blue:#6B9BF0;
-    --blue-light:#1C2740;
-    --bg:#0F131A;
-    --card:#171C25;
-    --card-2:#1C222D;
-    --border:#283040;
-    --border-strong:#36405A;
-    --text:#E6E9EF;
-    --text-muted:#98A2B3;
-    --green:#3FBF73; --green-bg:#16301F; --green-text:#58D68D;
-    --yellow:#E0A82E; --yellow-bg:#33280F; --yellow-text:#F2C25B;
-    --red:#EF6161; --red-bg:#3A1A1C; --red-text:#F59090;
-    --gray-bg:#1F2530;
-    --dim-bg:#141820;
-    --accent-text:#9CC0FA;
-    --seg-empty:#2B3343;
-    --shadow:none;
-    --banner-bg:#2E2610; --banner-border:#4D3F14; --banner-text:#F2D27A;
-  }
   *{box-sizing:border-box;}
-  body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;}
   button, input, select, textarea{font-family:inherit;}
   :focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
   .wrap{max-width:1400px;margin:0 auto;padding:20px 20px 60px;}
@@ -84,7 +90,7 @@
   input[type=date], input[type=time], select, input[type=text], input[type=number]{
     font-size:14px;padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--card);color:var(--text);
   }
-  body.dark input[type=date], body.dark input[type=time]{color-scheme:dark;}
+  
   .today-info{font-size:15px;font-weight:600;color:var(--text);}
   table{width:100%;border-collapse:collapse;font-size:13px;}
 
@@ -323,6 +329,135 @@
   .buque-restore-list{margin-top:6px;padding:8px 10px;background:var(--gray-bg);border-radius:8px;}
   .buque-restore-line{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;padding:4px 0;}
 
+
+  /* ===== Rediseño: barra superior ===== */
+  .wrap{max-width:none;padding:0 0 60px;}
+  header.topbar{padding:0;border-radius:0;margin:0;display:block;}
+  .topbar{background:var(--navy);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;}
+  .topbar-in{max-width:1440px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+  .marca{display:flex;align-items:center;gap:10px;color:var(--text);}
+  .marca img{height:30px;width:auto;border-radius:6px;background:#fff;padding:2px 4px;}
+  .marca b{font-size:15px;font-weight:600;color:#fff;}
+  .marca span{display:block;font-size:11.5px;color:#B8C6E0;font-weight:400;}
+  .topbar .tabs{background:transparent;border:none;padding:0;margin:0;gap:2px;}
+  .topbar .tab-btn{flex:none;padding:8px 14px;font-size:14px;border-radius:8px;}
+  .topbar .tab-btn.active{background:var(--navy-2);color:#fff;font-weight:600;}
+  body.claro .topbar .tab-btn.active{color:#fff;}
+  body.claro .topbar .tab-btn{color:#C9D4E6;}
+  .topbar-der{margin-left:auto;display:flex;align-items:center;gap:12px;}
+  .reloj{font-size:13px;color:var(--text-muted);white-space:nowrap;}
+  .reloj b{color:var(--text);font-variant-numeric:tabular-nums;}
+  body.claro .reloj, body.claro .reloj b{color:#E6ECF5;}
+  .sync-badge{color:var(--text-muted);padding:4px 6px;}
+  body.claro .sync-badge{color:#DCE5F5;}
+  .menu-wrap{position:relative;}
+  .menu-btn{width:38px;height:38px;border-radius:9px;border:1px solid var(--border-strong);background:transparent;color:#fff;font-size:18px;cursor:pointer;}
+  .menu-pop{position:absolute;right:0;top:44px;background:var(--card);border:1px solid var(--border-strong);border-radius:12px;padding:6px;display:none;flex-direction:column;min-width:210px;box-shadow:0 12px 32px rgba(0,0,0,.35);z-index:60;}
+  .menu-pop.open{display:flex;}
+  .menu-pop button{background:none;border:none;color:var(--text);text-align:left;padding:10px 12px;border-radius:8px;font-size:14px;cursor:pointer;}
+  .menu-pop button:hover{background:var(--card-2);}
+  .layout{max-width:1440px;margin:0 auto;padding:22px 24px 0;grid-template-columns:minmax(0,1fr) 320px;gap:22px;}
+  .sidebar{top:76px;display:flex;flex-direction:column;gap:14px;}
+  .sidebar .card{margin-bottom:0;}
+  .card{border-radius:16px;}
+  .btn{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;}
+  .btn.secondary{font-weight:500;}
+  .titulo-cond{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:.01em;margin:0;line-height:1;}
+
+  /* ===== Buques al frente ===== */
+  .hero-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+  .hero-head h2{font-size:32px;}
+  .hero-meta{font-size:13.5px;color:var(--text-muted);}
+  .lu-estado{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);}
+  .lu-dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
+  .lu-dot.off{background:var(--text-muted);}
+  .lu-dot.mal{background:var(--red);}
+  .lu-aviso{display:none;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:12px;background:var(--green-bg);border:1px solid var(--green);color:var(--text);font-size:14px;margin-bottom:12px;}
+  .lu-aviso.show{display:flex;}
+  .lu-aviso button{margin-left:auto;}
+  .hero-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:24px;}
+  .hero-vacio{padding:22px;border:1px dashed var(--border-strong);border-radius:16px;color:var(--text-muted);font-size:14px;margin-bottom:24px;}
+  .bq{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:pointer;text-align:left;color:inherit;padding:0;font:inherit;transition:border-color .15s, transform .15s;}
+  .bq:hover{border-color:var(--border-strong);transform:translateY(-1px);}
+  .bq.mal{border-color:var(--red);}
+  .bq-cielo{position:relative;height:84px;background:var(--hero-sky);}
+  .bq-cielo svg{position:absolute;inset:0;width:100%;height:100%;}
+  .bq-tag{position:absolute;top:10px;left:14px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--card-2);color:var(--text);max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bq-cuerpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;}
+  .bq-nombre{font-family:"Barlow Condensed",Inter,sans-serif;font-size:28px;font-weight:700;line-height:1;}
+  .bq-num{display:block;margin-top:4px;font-size:12.5px;color:var(--text-muted);font-family:Inter,sans-serif;font-weight:500;}
+  .bq-carga{font-size:13.5px;color:var(--text-muted);margin-top:6px;}
+  .bq-etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;}
+  .bq-etapa i{display:block;height:6px;border-radius:3px;background:var(--seg-empty);}
+  .bq-etapa span{display:block;font-size:11.5px;color:var(--text-muted);margin-top:5px;}
+  .bq-etapa.hecha i{background:var(--green);opacity:.55;}
+  .bq-etapa.actual i{background:var(--green);}
+  .bq-etapa.actual span{color:var(--text);font-weight:700;}
+  .bq-prox{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--card-2);}
+  .bq-prox .chk{width:26px;height:26px;border-radius:7px;border:2px solid var(--yellow);background:transparent;cursor:pointer;flex-shrink:0;color:var(--text);}
+  .bq-prox .chk:hover{background:var(--yellow-bg);}
+  .bq-prox small{display:block;font-size:11.5px;color:var(--text-muted);}
+  .bq-prox b{font-size:14px;font-weight:500;}
+  .bq-cuenta{margin-left:auto;font-size:12.5px;color:var(--text-muted);white-space:nowrap;}
+
+  /* ===== Rutina ===== */
+  .rutina-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .rutina-head h2{font-size:28px;}
+  .rutina-num{font-size:14px;color:var(--text-muted);}
+  .rutina-num b{color:var(--text);font-size:16px;}
+  .rutina-num .venc{color:var(--red-text);font-weight:600;}
+  .rutina-num .venc.cero{display:none;}
+  .rutina-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card-2);margin-bottom:14px;}
+  .rutina-tools .spacer{flex:1;}
+  .cortes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px;}
+  .corte{padding:12px 14px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);}
+  .corte .h{font-family:"Barlow Condensed",Inter,sans-serif;font-size:26px;font-weight:700;line-height:1;}
+  .corte .t{font-size:13px;color:var(--text-muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .corte .e{font-size:12px;font-weight:600;margin-top:4px;color:var(--text-muted);}
+  .corte.hecho{background:var(--green-bg);border-color:var(--green);} .corte.hecho .h, .corte.hecho .e{color:var(--green-text);}
+  .corte.pronto{background:var(--yellow-bg);border-color:var(--yellow);} .corte.pronto .h, .corte.pronto .e{color:var(--yellow-text);}
+  .corte.vencido{background:var(--red-bg);border-color:var(--red);} .corte.vencido .h, .corte.vencido .e{color:var(--red-text);}
+  .rutina .segments{height:6px;margin-bottom:12px;}
+  .rutina .task-card{padding:0;border:none;background:transparent;margin:0;}
+  .task-row{border-left-width:3px;}
+  .task-section-title{font-family:"Barlow Condensed",Inter,sans-serif;font-size:20px;font-weight:700;letter-spacing:.01em;}
+  .venc-mini{display:flex;flex-direction:column;gap:10px;}
+  .venc-mini .vm{display:flex;gap:12px;align-items:center;font-size:13.5px;}
+  .venc-mini .vm-d{width:48px;text-align:center;padding:4px 0;border-radius:8px;background:var(--gray-bg);font-weight:700;flex-shrink:0;font-variant-numeric:tabular-nums;}
+  .venc-mini .vm.hoy .vm-d{background:var(--yellow-bg);color:var(--yellow-text);}
+  .venc-mini .vm small{display:block;color:var(--text-muted);font-size:12px;}
+  .venc-vacio{font-size:13px;color:var(--text-muted);}
+
+  /* ===== Buques por etapas ===== */
+  .bq-stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px;}
+  .bq-step{padding:10px 12px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);}
+  .bq-step .n{display:flex;justify-content:space-between;gap:6px;font-family:"Barlow Condensed",Inter,sans-serif;font-size:19px;font-weight:700;}
+  .bq-step .n small{font-family:Inter,sans-serif;font-size:12px;font-weight:500;color:var(--text-muted);}
+  .bq-step i{display:block;height:5px;border-radius:3px;background:var(--seg-empty);margin-top:8px;overflow:hidden;}
+  .bq-step i b{display:block;height:100%;background:var(--green);}
+  .bq-step.actual{border-color:var(--green);background:var(--green-bg);}
+  .bq-step.hecha .n{color:var(--green-text);}
+  .etapa-grupo{margin-top:10px;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  .etapa-cab{width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card-2);border:none;color:var(--text);cursor:pointer;font:inherit;text-align:left;}
+  .etapa-cab .nom{font-family:"Barlow Condensed",Inter,sans-serif;font-size:19px;font-weight:700;}
+  .etapa-cab .cnt{font-size:12.5px;color:var(--text-muted);}
+  .etapa-cab .flecha{margin-left:auto;color:var(--text-muted);}
+  .etapa-cab.completa .nom{color:var(--green-text);}
+  .etapa-grupo .checklist-columns{padding:4px 14px 8px;margin-top:0;}
+  .bq-origen{display:inline-block;margin-top:8px;margin-left:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--green-bg);color:var(--green-text);}
+  .buque-card{border-radius:16px;}
+  .buque-title{font-family:"Barlow Condensed",Inter,sans-serif;font-size:26px;font-weight:700;}
+  .buque-title .buque-num{font-family:Inter,sans-serif;}
+
+  @media (max-width: 900px){
+    .topbar-in{padding:10px 14px;}
+    .layout{padding:16px 14px 0;}
+    .topbar .tabs{order:3;width:100%;overflow-x:auto;}
+    .bq-stepper{grid-template-columns:repeat(2,minmax(0,1fr));}
+    body .layout{grid-template-columns:minmax(0,1fr);}
+    .lu-estado{margin-left:0;}
+    .hero-grid{grid-template-columns:minmax(0,1fr);}
+  }
   @media (max-width: 900px){
     .layout{grid-template-columns:1fr;}
     .sidebar{position:static;}
@@ -368,71 +503,71 @@
 <body>
 <div class="wrap">
 
-  <header>
-    <div class="row" style="gap:14px;align-items:center">
-      <img src="data:image/png;base64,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" alt="Servicios Portuarios S.A." style="height:40px;width:auto;">
-      <div>
-        <h1>Lista de tareas diarias</h1>
-        <p>Se comparte en vivo entre todas las PCs</p>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="marca"><img alt="Servicios Portuarios" src="data:image/png;base64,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" alt="Servicios Portuarios S.A."><div><b>Administración</b><span>Tareas del equipo</span></div></div>
+      <nav class="tabs">
+        <div class="tab-btn active" data-tab="tareas">Hoy</div>
+        <div class="tab-btn" data-tab="buque">Buques</div>
+        <div class="tab-btn" data-tab="calendario">Calendario</div>
+        <div class="tab-btn" data-tab="historial">Historial</div>
+      </nav>
+      <div class="topbar-der">
+        <span class="reloj" id="reloj"></span>
+        <div class="sync-badge" id="syncBadge"><span class="sync-dot" id="syncDot"></span><span id="syncText">Sincronizado</span></div>
+        <div class="menu-wrap">
+          <button class="menu-btn" id="menuBtn" aria-label="Más opciones" title="Más opciones">⋯</button>
+          <div class="menu-pop" id="menuPop">
+            <button id="darkModeBtn">Modo claro</button>
+            <button id="notifBtn">Activar alertas</button>
+            <button id="guardarTodoBtn">Guardar ahora</button>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="row" style="gap:10px">
-      <div class="sync-badge" id="syncBadge"><span class="sync-dot" id="syncDot"></span><span id="syncText">Sincronizado</span></div>
-      <button class="btn secondary" id="darkModeBtn">🌙 Modo oscuro</button>
-      <button class="btn secondary" id="notifBtn">🔕 Activar alertas</button>
-      <button class="btn secondary" id="guardarTodoBtn">Guardar ahora</button>
-    </div>
   </header>
-
-  <div class="venc-banner" id="vencBanner"></div>
 
   <div class="layout">
   <div class="main-col">
 
-  <div class="tabs">
-    <div class="tab-btn active" data-tab="tareas">Tareas de hoy</div>
-    <div class="tab-btn" data-tab="calendario">Calendario</div>
-    <div class="tab-btn" data-tab="buque">Buque</div>
-    <div class="tab-btn" data-tab="historial">Historial</div>
-  </div>
 
   <!-- TAREAS PANEL -->
   <div class="panel active" id="panel-tareas">
-    <div class="card toolbar">
-      <div class="field">
-        <label for="fechaHoy" style="margin:0">Fecha</label>
-        <input type="date" id="fechaHoy">
+    <section class="hero">
+      <div class="hero-head">
+        <h2 class="titulo-cond">Buques en curso</h2>
+        <span class="hero-meta" id="heroMeta"></span>
+        <span class="lu-estado"><span class="lu-dot off" id="luDot"></span><span id="luTexto">Conectando con el line up…</span></span>
+      </div>
+      <div class="lu-aviso" id="luAviso"></div>
+      <div class="hero-grid" id="buquesHero"></div>
+    </section>
+
+    <section class="card rutina">
+      <div class="rutina-head">
+        <h2 class="titulo-cond">Rutina de hoy</h2>
+        <span class="rutina-num"><b id="statHecho">0</b> de <span id="statTotal">0</span> hechas · <span id="statPend">0</span> pendientes <span class="venc cero" id="statVencBox">· <span id="statVenc">0</span> vencidas</span></span>
+        <span class="rutina-num" id="dayCaption" hidden></span>
+      </div>
+      <div class="rutina-tools">
+        <input type="date" id="fechaHoy" aria-label="Fecha">
         <span class="today-info" id="diaTexto"></span>
-      </div>
-      <div class="field">
-        <span style="margin:0;font-size:13px;color:var(--text-muted)">Responsable</span>
         <select id="filtroResp" hidden><option value="">Todos</option></select><div id="filtroRespChips"></div>
+        <div class="filter-check">
+          <input type="checkbox" id="soloHoy" checked>
+          <label style="margin:0" for="soloHoy">Solo las de hoy</label>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn secondary" id="printBtn" title="Imprime la lista del día que estás viendo">Imprimir</button>
+        <button class="btn warn" id="resetBtn" title="Se hace solo al empezar el día siguiente. Usalo si querés cerrar antes.">Cerrar el día</button>
       </div>
-      <div class="filter-check">
-        <input type="checkbox" id="soloHoy" checked>
-        <label style="margin:0" for="soloHoy">Solo tareas de hoy</label>
-      </div>
-      <div class="spacer"></div>
-      <button class="btn secondary" id="printBtn" title="Imprime la lista del día que estás viendo">🖨 Imprimir</button>
-      <button class="btn warn" id="resetBtn" title="Se hace solo al empezar el día siguiente. Usalo si querés cerrar antes.">Cerrar el día</button>
-    </div>
-
-    <div class="card day-board">
-      <div>
-        <div class="day-count"><span id="statHecho">0</span><small> / <span id="statTotal">0</span></small></div>
-        <div class="day-caption" id="dayCaption">tareas hechas hoy</div>
-      </div>
-      <div class="day-figures">
-        <div class="day-figure pend"><div class="n" id="statPend">0</div><div class="l">Pendientes</div></div>
-        <div class="day-figure venc cero" id="statVencBox"><div class="n" id="statVenc">0</div><div class="l">Vencidas</div></div>
-      </div>
+      <div class="cortes" id="cortesDia"></div>
       <div class="segments" id="daySegments" aria-hidden="true"></div>
-    </div>
-
-    <div class="card task-card">
-      <div id="tareasLoading" class="loading">Cargando tareas...</div>
-      <div id="tareasList" class="task-list" style="display:none"></div>
-    </div>
+      <div class="task-card">
+        <div id="tareasLoading" class="loading">Cargando tareas...</div>
+        <div id="tareasList" class="task-list" style="display:none"></div>
+      </div>
+    </section>
   </div>
 
   <!-- CALENDARIO PANEL -->
@@ -466,10 +601,10 @@
   <!-- BUQUE PANEL -->
   <div class="panel" id="panel-buque">
     <div class="card row">
-      <div style="font-size:13px;color:var(--text-muted)">Cargá un buque cuando entra y marcá cada ítem a medida que se recibe.</div>
+      <div style="font-size:13px;color:var(--text-muted)">Los buques entran solos desde el line up de Posicupos. Marcá cada trámite a medida que se hace.</div>
       <div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <input type="text" id="buqueSearchInput" placeholder="Buscar por nombre o N°...">
-        <button class="btn secondary" id="addBuqueBtn">+ Agregar buque</button>
+        <button class="btn secondary" id="addBuqueBtn">+ Agregar a mano</button>
       </div>
     </div>
     <div id="buqueLoading" class="loading">Cargando buques...</div>
@@ -494,6 +629,10 @@
   </div>
 
   <aside class="sidebar">
+    <div class="card sidebar-card">
+      <div class="sidebar-head"><h3>Vencimientos próximos</h3></div>
+      <div class="venc-mini" id="vencBanner"></div>
+    </div>
     <div class="card sidebar-card">
       <div class="sidebar-head">
         <h3>Información de referencia</h3>
@@ -886,20 +1025,34 @@ const DEFAULT_VENC = [
 ];
 
 // ---- Modo oscuro ----
-let modoOscuro = false;
-try{ modoOscuro = localStorage.getItem('tdp_modo_oscuro') === '1'; }catch(e){}
+let modoClaro = false;
+try{ modoClaro = localStorage.getItem('tdp_modo_claro') === '1'; }catch(e){}
 
 function aplicarModoOscuro(){
-  document.body.classList.toggle('dark', modoOscuro);
+  document.body.classList.toggle('claro', modoClaro);
   const btn = document.getElementById('darkModeBtn');
-  if(btn) btn.textContent = modoOscuro ? '☀️ Modo claro' : '🌙 Modo oscuro';
+  if(btn) btn.textContent = modoClaro ? 'Modo oscuro' : 'Modo claro';
 }
 document.getElementById('darkModeBtn').addEventListener('click', () => {
-  modoOscuro = !modoOscuro;
-  try{ localStorage.setItem('tdp_modo_oscuro', modoOscuro ? '1' : '0'); }catch(e){}
+  modoClaro = !modoClaro;
+  try{ localStorage.setItem('tdp_modo_claro', modoClaro ? '1' : '0'); }catch(e){}
   aplicarModoOscuro();
 });
 aplicarModoOscuro();
+
+// Menú "⋯" de la barra superior
+(function(){
+  const btn = document.getElementById('menuBtn'), pop = document.getElementById('menuPop');
+  btn.addEventListener('click', (e) => { e.stopPropagation(); pop.classList.toggle('open'); });
+  document.addEventListener('click', (e) => { if(!pop.contains(e.target)) pop.classList.remove('open'); });
+})();
+function actualizarReloj(){
+  const d = new Date();
+  const dia = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()];
+  document.getElementById('reloj').innerHTML = dia + ' ' + d.getDate() + '/' + (d.getMonth()+1) + ' · <b>' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + '</b>';
+}
+actualizarReloj();
+setInterval(actualizarReloj, 20000);
 
 // ---- Notificaciones ----
 let notifEnabled = false;
@@ -909,7 +1062,7 @@ let alertasNotificadas = new Set(); // se limpia cuando cambia la fecha seleccio
 function actualizarNotifBtn(){
   const btn = document.getElementById('notifBtn');
   if(!btn) return;
-  btn.textContent = notifEnabled ? '🔔 Alertas activadas' : '🔕 Activar alertas';
+  btn.textContent = notifEnabled ? 'Alertas activadas (tocar para apagar)' : 'Activar alertas';
 }
 
 function sonarAlerta(){
@@ -1407,7 +1560,9 @@ function loadBuques(){
       return (b.fecha || '').localeCompare(a.fecha || '');
     });
     buques = nuevos;
+    const primeraCarga = !buquesCargados;
     buquesCargados = true;
+    if(primeraCarga) aplicarLineUp();
     document.getElementById('buqueLoading').style.display = 'none';
     renderTareasSeguro(); // actualiza el resumen de buques en Tareas de hoy
     // Si estás escribiendo en una observación, no se repinta hasta que salgas del campo
@@ -1499,7 +1654,8 @@ function renderBuques(){
 function construirTarjetaBuque(b, esArchivado){
     const card = document.createElement('div');
     card.dataset.buqueId = b.id;
-    const itemsFijosVisibles = BUQUE_ITEMS.filter(it => !b.itemsOcultos.includes(it.key));
+    // Los datos técnicos se cargan en la app de Detalle de buque: acá no se muestran
+    const itemsFijosVisibles = BUQUE_ITEMS.filter(it => !b.itemsOcultos.includes(it.key) && it.group !== 'Datos técnicos');
     function recalcularProgreso(){
       const total = itemsFijosVisibles.length + b.itemsExtra.length;
       const hechosAhora = itemsFijosVisibles.filter(it => b.items[it.key] && b.items[it.key].recibido).length
@@ -1600,6 +1756,9 @@ function construirTarjetaBuque(b, esArchivado){
     }
     head.appendChild(titleBox);
 
+    if(b.origen === 'lineup'){
+      titleBox.appendChild(crearEl('span', 'bq-origen', 'Del line up' + (b.lineupEstado ? ' · ' + b.lineupEstado : '') + (b.lineupFuera ? ' · ya no figura' : '')));
+    }
     const prog = document.createElement('div');
     prog.className = 'buque-progress' + (hechos === totalItems ? ' completo' : '');
     prog.textContent = hechos + ' de ' + totalItems + ' completo';
@@ -1635,11 +1794,24 @@ function construirTarjetaBuque(b, esArchivado){
 
     card.appendChild(head);
 
+    // Etapas: Llegada → Permisos → Carga → Cierre
+    const eb = etapasBuque(b);
+    const stepper = crearEl('div', 'bq-stepper');
+    eb.etapas.forEach((x, i) => {
+      const st = crearEl('div', 'bq-step' + (x.total && x.hechos === x.total ? ' hecha' : '') + (i === eb.actual && x.hechos < x.total ? ' actual' : ''));
+      const n = crearEl('div', 'n', (x.total && x.hechos === x.total ? '✓ ' : '') + x.nombre);
+      n.appendChild(crearEl('small', '', x.hechos + '/' + x.total));
+      st.appendChild(n);
+      const bar = crearEl('i'); const fill = crearEl('b');
+      fill.style.width = (x.total ? Math.round(x.hechos / x.total * 100) : 0) + '%';
+      bar.appendChild(fill); st.appendChild(bar);
+      stepper.appendChild(st);
+    });
+    card.appendChild(stepper);
+
     if(!colapsado){
       const itemsOrdenados = itemsOrdenadosDeBuque(b);
-      const itemsWrap = document.createElement('div');
-      itemsWrap.className = 'checklist-columns';
-      itemsOrdenados.forEach((it, idx) => {
+      const crearFila = (it) => {
         const row = document.createElement('div');
         row.className = 'checklist-item' + (it.recibido ? ' done' : '');
         row.draggable = true;
@@ -1689,6 +1861,7 @@ function construirTarjetaBuque(b, esArchivado){
             actualizarBuque(b, [['itemsExtra', b.itemsExtra]]);
           }
           row.classList.toggle('done', check.checked);
+          renderBuquesHero();
           const {total, hechosAhora} = recalcularProgreso();
           prog.textContent = hechosAhora + ' de ' + total + ' completo';
           prog.classList.toggle('completo', hechosAhora === total);
@@ -1746,16 +1919,44 @@ function construirTarjetaBuque(b, esArchivado){
           row.appendChild(hideItemBtn);
         }
 
-        itemsWrap.appendChild(row);
-      });
-      card.appendChild(itemsWrap);
+        return row;
+      };
 
-      if((b.itemsOcultos||[]).length > 0){
+      // Agrupa los ítems por etapa; las etapas completas arrancan cerradas
+      const grupos = [...ETAPAS.map(e => ({id:e.id, nombre:e.nombre, desc:e.desc})), {id:'extra', nombre:'Agregados'}];
+      grupos.forEach(g => {
+        const its = itemsOrdenados.filter(it => etapaDeItem(it) === g.id);
+        if(!its.length) return;
+        const hechosG = its.filter(it => it.recibido).length;
+        const completa = hechosG === its.length;
+        const claveAb = b.id + ':' + g.id;
+        const abierto = etapasAbiertas.has(claveAb) ? true : (etapasCerradas.has(claveAb) ? false : !completa);
+        const wrap = crearEl('div', 'etapa-grupo');
+        const cab = crearEl('button', 'etapa-cab' + (completa ? ' completa' : ''));
+        cab.appendChild(crearEl('span', 'nom', (completa ? '✓ ' : '') + g.nombre));
+        cab.appendChild(crearEl('span', 'cnt', hechosG + ' de ' + its.length + (g.desc ? ' · ' + g.desc : '')));
+        cab.appendChild(crearEl('span', 'flecha', abierto ? '▾' : '▸'));
+        cab.addEventListener('click', () => {
+          if(abierto){ etapasAbiertas.delete(claveAb); etapasCerradas.add(claveAb); }
+          else { etapasCerradas.delete(claveAb); etapasAbiertas.add(claveAb); }
+          renderBuques();
+        });
+        wrap.appendChild(cab);
+        if(abierto){
+          const itemsWrap = crearEl('div', 'checklist-columns');
+          its.forEach(it => itemsWrap.appendChild(crearFila(it)));
+          wrap.appendChild(itemsWrap);
+        }
+        card.appendChild(wrap);
+      });
+
+      const ocultosVisibles = (b.itemsOcultos||[]).filter(k => !(BUQUE_ITEMS.find(x => x.key === k) || {}).group || (BUQUE_ITEMS.find(x => x.key === k) || {}).group !== 'Datos técnicos');
+      if(ocultosVisibles.length > 0){
         const restoreWrap = document.createElement('div');
         restoreWrap.className = 'buque-restore-wrap';
         const restoreToggle = document.createElement('button');
         restoreToggle.className = 'buque-restore-toggle';
-        restoreToggle.textContent = 'Mostrar ítems ocultos (' + b.itemsOcultos.length + ')';
+        restoreToggle.textContent = 'Mostrar ítems ocultos (' + ocultosVisibles.length + ')';
         const restoreList = document.createElement('div');
         restoreList.className = 'buque-restore-list';
         restoreList.style.display = 'none';
@@ -1764,7 +1965,7 @@ function construirTarjetaBuque(b, esArchivado){
         BUQUE_ITEMS.forEach(x => { porKeyFijo[x.key] = x; });
         b.itemsOcultos.forEach(key => {
           const def = porKeyFijo[key];
-          if(!def) return;
+          if(!def || def.group === 'Datos técnicos') return;
           const line = document.createElement('div');
           line.className = 'buque-restore-line';
           const lbl = document.createElement('span');
@@ -1820,6 +2021,8 @@ document.getElementById('toggleArchivadosBtn').addEventListener('click', () => {
 });
 
 let editandoBuqueId = null;
+// Qué etapas abrió o cerró cada persona a mano (preferencia de esta PC)
+const etapasAbiertas = new Set(), etapasCerradas = new Set();
 
 function abrirModalBuque(buqueExistente){
   editandoBuqueId = buqueExistente ? buqueExistente.id : null;
@@ -2316,6 +2519,304 @@ function irABuque(id){
   }
 }
 
+
+// ===================== Etapas del buque =====================
+const ETAPAS = [
+  {id:'llegada', nombre:'Llegada', desc:'Nominación, subida, carpetas', keys:['nominacion','lineUp','posicionBuques','solicitarSubidaAgencia','subidaExportadorConformidad','subidaConfirmadaFirmar','subidaFirmadaPrefectura','carpetaAdministracion','carpetaPorteria','requerimientosAgencia','datosBuqueCliente','requerimientosCoordinacion']},
+  {id:'permisos', nombre:'Permisos', desc:'Permisos, previa, SENASA, aduana', keys:['solicitarPermisosEmbarque','ordenPermisos','armarPrevia','enviarPreviaAduana','enviarPermisosCoordSP','habilitacionSenasa','habilitacionAduanaComienzo','habilitacionAduanaInhabiles','enviarHabilitacionCoordSP']},
+  {id:'carga', nombre:'Carga', desc:'Giro de atraque, NOR, bodegas', keys:['mailInspeccionBodegas','giroAtraque','enviarGiroAtraque','mailPermisoBitas','consultarSenasaSupervision','mailOperatividad','certificadoLibrePlatica','norConHorarios','certificadoBodegas','ingresarSistemaPuerto','consultarOperatoriaDiaria','fitosanitariosSubsiguiente']},
+  {id:'cierre', nombre:'Cierre', desc:'Definitiva, facturación, LIBROEMB', keys:[]}
+];
+const ETAPA_DE_KEY = {};
+ETAPAS.forEach(e => e.keys.forEach(k => { ETAPA_DE_KEY[k] = e.id; }));
+function etapaDeItem(it){
+  if(it.tipo === 'extra') return 'extra';
+  if(ETAPA_DE_KEY[it.id]) return ETAPA_DE_KEY[it.id];
+  return it.grupo === 'Datos técnicos' ? 'datos' : 'cierre';
+}
+// Avance por etapa (solo trámites, sin datos técnicos) y próximo paso
+function etapasBuque(b){
+  if(!b.items) b.items = {};
+  if(!b.ordenItems || !b.ordenItems.length) sincronizarOrdenItems(b);
+  const items = itemsOrdenadosDeBuque(b);
+  const res = ETAPAS.map(e => ({id:e.id, nombre:e.nombre, desc:e.desc, total:0, hechos:0}));
+  const por = {}; res.forEach(r => { por[r.id] = r; });
+  let proximo = null;
+  items.forEach(it => {
+    const et = etapaDeItem(it);
+    if(et === 'datos' || et === 'extra') return;
+    por[et].total++;
+    if(it.recibido) por[et].hechos++;
+  });
+  let actual = res.findIndex(r => r.hechos < r.total);
+  if(actual === -1) actual = res.length - 1;
+  // próximo paso: el primer pendiente de la etapa actual, siguiendo el orden del buque
+  for(const it of items){
+    const et = etapaDeItem(it);
+    if(et === res[actual].id && !it.recibido){ proximo = it; break; }
+  }
+  const total = res.reduce((a, r) => a + r.total, 0), hechos = res.reduce((a, r) => a + r.hechos, 0);
+  const zarpo = !!(b.items.zarpo && b.items.zarpo.recibido);
+  return {etapas: res, actual, proximo, total, hechos, salio: zarpo || !!b.lineupFuera};
+}
+
+function marcarItemBuque(b, itemId, valor){
+  if(!b.items[itemId]) b.items[itemId] = {texto:'', recibido:false};
+  b.items[itemId].recibido = valor;
+  actualizarBuque(b, [[['items', itemId, 'recibido'], valor]]);
+}
+
+// ===================== Frente de "Hoy": tarjetas de buques =====================
+function svgBuque(acento){
+  return '<svg viewBox="0 0 400 84" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+    '<path d="M0 68 H400 V84 H0 Z" fill="rgba(0,0,0,.25)"></path>' +
+    '<path d="M150 68 L162 50 H330 L344 40 H360 L352 68 Z" fill="rgba(110,150,210,.28)"></path>' +
+    '<rect x="300" y="24" width="26" height="26" fill="rgba(110,150,210,.35)"></rect>' +
+    '<g fill="' + acento + '" opacity=".85"><rect x="176" y="38" width="22" height="12"></rect><rect x="200" y="38" width="22" height="12"></rect><rect x="224" y="26" width="22" height="24"></rect><rect x="248" y="38" width="22" height="12"></rect></g>' +
+    '<path d="M40 68 V14 H110 M50 14 V5 H104 V14 M40 14 L22 28 M80 14 V40" fill="none" stroke="rgba(110,150,210,.45)" stroke-width="3"></path></svg>';
+}
+function renderBuquesHero(){
+  const cont = document.getElementById('buquesHero');
+  if(!cont) return;
+  cont.innerHTML = '';
+  const activos = buques.filter(b => !b.archivado);
+  const meta = document.getElementById('heroMeta');
+  let conProblema = 0;
+  if(activos.length === 0){
+    cont.className = 'hero-vacio';
+    cont.textContent = buquesCargados ? 'No hay buques en curso. Cuando entre uno al line up de Posicupos aparece acá solo.' : 'Cargando buques…';
+    meta.textContent = '';
+    return;
+  }
+  cont.className = 'hero-grid';
+  activos.forEach(b => {
+    const e = etapasBuque(b);
+    const pendientes = e.total - e.hechos;
+    const mal = e.salio && pendientes > 0;
+    if(mal) conProblema++;
+    const acento = mal ? '#FF6B6B' : (e.actual >= 2 ? '#2EC4B6' : '#FF9A3C');
+    const card = crearEl('div', 'bq' + (mal ? ' mal' : ''));
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+    card.title = 'Abrir la ficha del buque';
+    card.addEventListener('click', () => irABuque(b.id));
+    card.addEventListener('keydown', ev => { if(ev.key === 'Enter') irABuque(b.id); });
+    const cielo = crearEl('div', 'bq-cielo');
+    cielo.innerHTML = svgBuque(acento);
+    let tag = mal ? ('Salió · faltan ' + pendientes + ' trámites') : (b.lineupEstado || e.etapas[e.actual].nombre);
+    if(!mal && b.unidad) tag += ' · U.' + b.unidad;
+    const tagEl = crearEl('span', 'bq-tag', tag);
+    if(mal){ tagEl.style.background = 'var(--red-bg)'; tagEl.style.color = 'var(--red-text)'; }
+    cielo.appendChild(tagEl);
+    card.appendChild(cielo);
+    const cuerpo = crearEl('div', 'bq-cuerpo');
+    const tit = crearEl('div');
+    const nom = crearEl('div', 'bq-nombre', 'MV ' + (b.nombre || 'sin nombre'));
+    if(b.numero) nom.appendChild(crearEl('span', 'bq-num', 'N° ' + b.numero));
+    tit.appendChild(nom);
+    const carga = [b.mercaderia, b.exportador].filter(Boolean).join(' · ') + (b.destino ? ' → ' + b.destino : '');
+    if(carga.trim()) tit.appendChild(crearEl('div', 'bq-carga', carga));
+    cuerpo.appendChild(tit);
+    const et = crearEl('div', 'bq-etapas');
+    e.etapas.forEach((x, i) => {
+      const d = crearEl('div', 'bq-etapa' + (i < e.actual ? ' hecha' : (i === e.actual ? ' actual' : '')));
+      d.appendChild(crearEl('i'));
+      d.appendChild(crearEl('span', '', x.nombre));
+      et.appendChild(d);
+    });
+    cuerpo.appendChild(et);
+    const prox = crearEl('div', 'bq-prox');
+    if(e.proximo){
+      const chk = crearEl('button', 'chk', '');
+      chk.title = 'Marcar como hecho';
+      chk.setAttribute('aria-label', 'Marcar "' + e.proximo.label + '" como hecho');
+      chk.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if(e.proximo.tipo === 'extra'){
+          const x = (b.itemsExtra || []).find(y => y.id === e.proximo.id);
+          if(x){ x.recibido = true; actualizarBuque(b, [['itemsExtra', b.itemsExtra]]); }
+        } else marcarItemBuque(b, e.proximo.id, true);
+        mostrarAviso('Hecho: ' + e.proximo.label + ' (MV ' + (b.nombre || '') + ')');
+        renderBuquesHero();
+      });
+      prox.appendChild(chk);
+      const t = crearEl('div');
+      t.appendChild(crearEl('small', '', 'Próximo paso'));
+      t.appendChild(crearEl('b', '', e.proximo.label));
+      prox.appendChild(t);
+    } else {
+      prox.appendChild(crearEl('b', '', 'Todos los trámites hechos'));
+    }
+    prox.appendChild(crearEl('span', 'bq-cuenta', e.hechos + ' de ' + e.total));
+    cuerpo.appendChild(prox);
+    card.appendChild(cuerpo);
+    cont.appendChild(card);
+  });
+  meta.textContent = activos.length + (activos.length === 1 ? ' activo' : ' activos') + (conProblema ? ' · ' + conProblema + ' salió con trámites pendientes' : '');
+}
+
+// ===================== Cortes del día (tareas con hora límite) =====================
+function renderCortes(fecha, fechaEsHoy){
+  const cont = document.getElementById('cortesDia');
+  if(!cont) return;
+  cont.innerHTML = '';
+  const diaSemana = diaSemanaDeFecha(fecha);
+  const conHora = tareas.filter(t => t.horaLimite && (diaSemana ? aplicaHoy(t, diaSemana) : true))
+    .sort((a, b) => a.horaLimite.localeCompare(b.horaLimite));
+  cont.style.display = conHora.length ? '' : 'none';
+  const ahora = new Date();
+  conHora.forEach(t => {
+    const alerta = calcularAlerta(t, fechaEsHoy);
+    let clase = '', estado = 'Pendiente';
+    if(t.estado === 'Hecho'){ clase = 'hecho'; estado = 'Hecho'; }
+    else if(alerta === 'vencido'){ clase = 'vencido'; estado = 'Venció'; }
+    else if(alerta === 'porvencer'){
+      const [h, m] = t.horaLimite.split(':').map(Number);
+      const falta = Math.max(0, Math.round((new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), h, m) - ahora) / 60000));
+      clase = 'pronto'; estado = 'Faltan ' + falta + ' min';
+    }
+    const c = crearEl('div', 'corte ' + clase);
+    c.title = t.tarea;
+    c.appendChild(crearEl('div', 'h', t.horaLimite));
+    c.appendChild(crearEl('div', 't', t.tarea));
+    c.appendChild(crearEl('div', 'e', estado));
+    cont.appendChild(c);
+  });
+}
+
+// ===================== Line up desde Posicupos =====================
+// Lee la posición de buques de Posicupos (posis_data / "posibuque:AAAA-MM-DD") con el mismo usuario
+// del panel. Cada buque nuevo se agrega solo; a los que ya están se les actualiza el estado.
+const normNombreBuque = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+  .replace(/^\s*(M\s*\/?\s*V\.?|MV)\s+/, '').replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const lineasPosi = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+function idDeLineUp(nombre){ return 'lu_' + normNombreBuque(nombre).toLowerCase().replace(/ /g, '-'); }
+let lineupUnsub = null, lineupDiaEscuchado = '', lineupUltimo = null;
+
+function fechaIsoLocal(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function estadoLineUp(texto, mal){
+  const dot = document.getElementById('luDot'), t = document.getElementById('luTexto');
+  if(!dot) return;
+  dot.className = 'lu-dot' + (mal === true ? ' mal' : (mal === 'off' ? ' off' : ''));
+  t.textContent = texto;
+}
+function dbPosi(){
+  try{ return firebase.app().firestore(); }catch(e){ return null; }
+}
+async function iniciarLineUp(){
+  const pdb = dbPosi();
+  if(!pdb){ estadoLineUp('Sin conexión con Posicupos', true); return; }
+  const hoy = fechaIsoLocal(new Date());
+  if(lineupDiaEscuchado === hoy) return;
+  lineupDiaEscuchado = hoy;
+  if(lineupUnsub){ lineupUnsub(); lineupUnsub = null; }
+  // Si hoy todavía no cargaron la posición, se usa la última de los días anteriores
+  let usada = null;
+  try{
+    for(let i = 0; i < 7 && !usada; i++){
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const iso = fechaIsoLocal(d);
+      const snap = await pdb.collection('posis_data').doc('posibuque:' + iso).get();
+      if(snap.exists) usada = iso;
+    }
+  }catch(e){
+    estadoLineUp(/permission/i.test((e && (e.code || e.message)) || '') ? 'Tu usuario no puede leer Posicupos' : 'No se pudo leer el line up', true);
+    lineupDiaEscuchado = '';
+    return;
+  }
+  if(!usada){ estadoLineUp('Posicupos no tiene posición de los últimos días', 'off'); return; }
+  lineupUnsub = pdb.collection('posis_data').doc('posibuque:' + usada).onSnapshot(snap => {
+    if(!snap.exists) return;
+    let o; try{ o = JSON.parse(snap.data().value); }catch(e){ return; }
+    lineupUltimo = {iso: usada, datos: o};
+    aplicarLineUp();
+  }, err => { estadoLineUp('No se pudo leer el line up', true); lineupDiaEscuchado = ''; });
+  // Si hoy cargan la posición más tarde, se pasa a esa
+  if(usada !== hoy){
+    pdb.collection('posis_data').doc('posibuque:' + hoy).onSnapshot(snap => {
+      if(snap.exists && lineupDiaEscuchado === hoy && lineupUltimo && lineupUltimo.iso !== hoy){ lineupDiaEscuchado = ''; iniciarLineUp(); }
+    }, () => {});
+  }
+}
+
+function buquesDelLineUp(o){
+  const lista = [];
+  (o.units || []).forEach(u => {
+    const n = String(u.name || '').toUpperCase();
+    const unidad = /\b6\b|\bVI\b/.test(n) ? '6' : /\b7\b|\bVII\b/.test(n) ? '7' : n.replace(/^UNIDAD\s*/, '');
+    (u.vessels || []).filter(v => !v.oculto && (v.buque || '').trim()).forEach(v => lista.push({
+      nombre: v.buque.trim().toUpperCase().replace(/^\s*(M\s*\/?\s*V\.?|MV)\s+/, ''),
+      unidad, estado: (v.estado || '').trim(),
+      exportador: lineasPosi(v.cargadores).join(', '), mercaderia: lineasPosi(v.mercaderia).join(', '),
+      agencia: lineasPosi(v.agencia).join(', '), destino: (v.destino || '').trim(),
+      eslora: v.eslora || '', manga: v.manga || '', puntal: v.puntal || '', procedencia: v.procedencia || '', plano: (v.planoCarga || '').trim()
+    }));
+  });
+  return lista;
+}
+
+let lineupAplicando = false;
+async function aplicarLineUp(){
+  if(!lineupUltimo || !buquesCargados || lineupAplicando) return;
+  lineupAplicando = true;
+  try{
+    const {iso, datos} = lineupUltimo;
+    const enLineUp = buquesDelLineUp(datos);
+    const nombres = new Set(enLineUp.map(x => normNombreBuque(x.nombre)));
+    const nuevos = [];
+    for(const v of enLineUp){
+      const clave = normNombreBuque(v.nombre);
+      const b = buques.find(x => !x.archivado && normNombreBuque(x.nombre) === clave);
+      if(b){
+        const cambios = [];
+        if(v.estado && b.lineupEstado !== v.estado){ b.lineupEstado = v.estado; cambios.push(['lineupEstado', v.estado]); }
+        if(b.lineupFuera){ b.lineupFuera = false; cambios.push(['lineupFuera', false]); }
+        [['unidad','unidad'],['exportador','exportador'],['mercaderia','mercaderia'],['agenciaMaritima','agencia'],['destino','destino']].forEach(([campo, de]) => {
+          if(!b[campo] && v[de]){ b[campo] = v[de]; cambios.push([campo, v[de]]); }
+        });
+        if(cambios.length) await actualizarBuque(b, cambios);
+        continue;
+      }
+      // Buque nuevo: se crea con un id fijo por nombre para que dos PCs no lo dupliquen
+      const n = nuevoBuqueVacio();
+      n.id = idDeLineUp(v.nombre);
+      Object.assign(n, {nombre: v.nombre, unidad: v.unidad, exportador: v.exportador, mercaderia: v.mercaderia,
+        agenciaMaritima: v.agencia, destino: v.destino, origen: 'lineup', lineupEstado: v.estado, lineupDesde: iso, lineupFuera: false});
+      try{
+        const creado = await db.runTransaction(async tx => {
+          const ref = buqueRef(n.id);
+          const ya = await tx.get(ref);
+          if(ya.exists) return false;
+          tx.set(ref, Object.assign(limpiarParaFirestore(n), {tipo:'buque'}));
+          return true;
+        });
+        if(creado) nuevos.push(n);
+      }catch(e){ console.error('No se pudo agregar el buque del line up', e); }
+    }
+    // Los que entraron por el line up y ya no figuran: salieron
+    for(const b of buques){
+      if(b.archivado || b.origen !== 'lineup' || b.lineupFuera) continue;
+      if(!nombres.has(normNombreBuque(b.nombre))){ b.lineupFuera = true; await actualizarBuque(b, [['lineupFuera', true]]); }
+    }
+    const [y, m, d] = iso.split('-');
+    estadoLineUp('Tomados del line up de Posicupos · posición del ' + Number(d) + '/' + Number(m), false);
+    if(nuevos.length){
+      const av = document.getElementById('luAviso');
+      av.innerHTML = '';
+      const txt = crearEl('span');
+      txt.appendChild(crearEl('b', '', nuevos.length === 1 ? 'Entró al line up: ' : 'Entraron al line up: '));
+      txt.appendChild(document.createTextNode(nuevos.map(n => 'MV ' + n.nombre + (n.unidad ? ' (U.' + n.unidad + ')' : '')).join(', ') + '. Se agregaron solos con sus datos.'));
+      av.appendChild(txt);
+      const cerrar = crearEl('button', 'btn secondary small', 'Listo');
+      cerrar.addEventListener('click', () => av.classList.remove('show'));
+      av.appendChild(cerrar);
+      av.classList.add('show');
+    }
+  }finally{
+    lineupAplicando = false;
+  }
+}
+
 function construirSeccionBuques(){
   const activos = buques.filter(b => !b.archivado);
   if(activos.length === 0) return null;
@@ -2687,8 +3188,8 @@ function renderTareas(){
   list.appendChild(secFijas);
   if(secCal.childNodes.length) list.appendChild(secCal);
   list.appendChild(secEx);
-  const secBuques = construirSeccionBuques();
-  if(secBuques) list.appendChild(secBuques);
+  renderBuquesHero();
+  renderCortes(fecha, fechaEsHoy);
 
   const pendientes = Math.max(total - hechas, 0);
   document.getElementById('statHecho').textContent = hechas;
@@ -3031,16 +3532,20 @@ function proximosVencimientos(){
 function renderVencBanner(){
   const proximos = proximosVencimientos();
   const banner = document.getElementById('vencBanner');
+  banner.innerHTML = '';
   if(proximos.length === 0){
-    banner.style.display = 'none';
+    banner.appendChild(crearEl('div', 'venc-vacio', 'Nada vence en los próximos 7 días.'));
     return;
   }
-  const partes = proximos.map(p => {
+  proximos.forEach(p => {
     const cuando = p.diffDias === 0 ? 'hoy' : (p.diffDias === 1 ? 'mañana' : 'en ' + p.diffDias + ' días');
-    return '<b>' + p.tarea + '</b> (' + cuando + ')';
+    const fila = crearEl('div', 'vm' + (p.diffDias === 0 ? ' hoy' : ''));
+    fila.appendChild(crearEl('span', 'vm-d', p.fecha.getDate() + '/' + (p.fecha.getMonth()+1)));
+    const t = crearEl('div', '', p.tarea);
+    t.appendChild(crearEl('small', '', cuando));
+    fila.appendChild(t);
+    banner.appendChild(fila);
   });
-  banner.innerHTML = 'Próximos vencimientos: ' + partes.join(' &nbsp;·&nbsp; ');
-  banner.style.display = 'block';
 }
 
 function openVencModal(presetDia){
@@ -3204,7 +3709,8 @@ function init(){
   loadExtras();
   loadSidebarInfo();
   actualizarNotifBtn();
-  setInterval(() => { renderTareasSeguro(); revisarCambioDeDia(); }, 60000);
+  iniciarLineUp();
+  setInterval(() => { renderTareasSeguro(); revisarCambioDeDia(); iniciarLineUp(); }, 60000);
 }
 </script>
 </body>
