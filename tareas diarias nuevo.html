@@ -1654,7 +1654,8 @@ function renderBuques(){
 function construirTarjetaBuque(b, esArchivado){
     const card = document.createElement('div');
     card.dataset.buqueId = b.id;
-    const itemsFijosVisibles = BUQUE_ITEMS.filter(it => !b.itemsOcultos.includes(it.key));
+    // Los datos técnicos se cargan en la app de Detalle de buque: acá no se muestran
+    const itemsFijosVisibles = BUQUE_ITEMS.filter(it => !b.itemsOcultos.includes(it.key) && it.group !== 'Datos técnicos');
     function recalcularProgreso(){
       const total = itemsFijosVisibles.length + b.itemsExtra.length;
       const hechosAhora = itemsFijosVisibles.filter(it => b.items[it.key] && b.items[it.key].recibido).length
@@ -1922,7 +1923,7 @@ function construirTarjetaBuque(b, esArchivado){
       };
 
       // Agrupa los ítems por etapa; las etapas completas arrancan cerradas
-      const grupos = [...ETAPAS.map(e => ({id:e.id, nombre:e.nombre, desc:e.desc})), {id:'extra', nombre:'Agregados'}, {id:'datos', nombre:'Datos técnicos', desc:'Medidas, calados y horarios'}];
+      const grupos = [...ETAPAS.map(e => ({id:e.id, nombre:e.nombre, desc:e.desc})), {id:'extra', nombre:'Agregados'}];
       grupos.forEach(g => {
         const its = itemsOrdenados.filter(it => etapaDeItem(it) === g.id);
         if(!its.length) return;
@@ -1949,12 +1950,13 @@ function construirTarjetaBuque(b, esArchivado){
         card.appendChild(wrap);
       });
 
-      if((b.itemsOcultos||[]).length > 0){
+      const ocultosVisibles = (b.itemsOcultos||[]).filter(k => !(BUQUE_ITEMS.find(x => x.key === k) || {}).group || (BUQUE_ITEMS.find(x => x.key === k) || {}).group !== 'Datos técnicos');
+      if(ocultosVisibles.length > 0){
         const restoreWrap = document.createElement('div');
         restoreWrap.className = 'buque-restore-wrap';
         const restoreToggle = document.createElement('button');
         restoreToggle.className = 'buque-restore-toggle';
-        restoreToggle.textContent = 'Mostrar ítems ocultos (' + b.itemsOcultos.length + ')';
+        restoreToggle.textContent = 'Mostrar ítems ocultos (' + ocultosVisibles.length + ')';
         const restoreList = document.createElement('div');
         restoreList.className = 'buque-restore-list';
         restoreList.style.display = 'none';
@@ -1963,7 +1965,7 @@ function construirTarjetaBuque(b, esArchivado){
         BUQUE_ITEMS.forEach(x => { porKeyFijo[x.key] = x; });
         b.itemsOcultos.forEach(key => {
           const def = porKeyFijo[key];
-          if(!def) return;
+          if(!def || def.group === 'Datos técnicos') return;
           const line = document.createElement('div');
           line.className = 'buque-restore-line';
           const lbl = document.createElement('span');
@@ -2780,7 +2782,6 @@ async function aplicarLineUp(){
       n.id = idDeLineUp(v.nombre);
       Object.assign(n, {nombre: v.nombre, unidad: v.unidad, exportador: v.exportador, mercaderia: v.mercaderia,
         agenciaMaritima: v.agencia, destino: v.destino, origen: 'lineup', lineupEstado: v.estado, lineupDesde: iso, lineupFuera: false});
-      [['eslora','eslora'],['manga','manga'],['puntal','puntal'],['procedencia','procedencia'],['plano','plano']].forEach(([k, de]) => { if(v[de]) n.items[k] = {texto: String(v[de]), recibido: true}; });
       try{
         const creado = await db.runTransaction(async tx => {
           const ref = buqueRef(n.id);
